@@ -14,12 +14,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Run tests with coverage (SimpleCov, output in `coverage/`): `COVERAGE=1 bundle exec rspec`
 - Lint (RuboCop, rubocop-rails-omakase style): `bin/rubocop`
 - Security scan (Brakeman): `bin/brakeman`
+- Gem security audit: `bin/bundler-audit` (`config/bundler-audit.yml` lists any advisories to ignore)
 - Importmap JS dependency audit: `bin/importmap audit`
+- Every check, as hosted CI runs them: `bin/ci`
 - DB prepare/migrate: `bin/rails db:prepare` / `bin/rails db:migrate`
 - `CODING_STANDARDS.md` holds the rules code here follows. Read it before writing or reviewing code, and update it when a change sets or retires a rule.
 - `REVIEW.md` holds how code review works here. Read it before reviewing code.
 
-There is no hosted CI (no `.github/workflows/`, no CircleCI/GitLab config). `bin/ci` (backed by `config/ci.rb`, Rails 8's built-in CI runner) exists as a local convenience script, but **its test steps (`bin/rails test`, `bin/rails test:system`) are stale Minitest boilerplate that silently no-op** — this project has no `test/` directory and uses RSpec exclusively. Always verify changes with `bundle exec rspec`, not `bin/ci`, and pair it with `bin/rubocop` / `bin/brakeman` for style/security.
+Hosted CI is a GitHub Actions workflow (`.github/workflows/ci.yml`) that runs on pull requests and `main`: RSpec, RuboCop, Brakeman, the gem audit and the importmap audit. `bin/ci` (`config/ci.rb`) runs the same checks locally, and `.harness.yml` lists them for the gem-upgrade harness (`darrenboyd/harness-rb`), except those that need a network. Change all three together. Tests are RSpec only; there is no `test/` directory.
 
 System specs (`spec/system/`) use Capybara with `driven_by(:rack_test)` only — no JS-capable driver is configured, so they can't exercise Stimulus/Turbo behavior.
 

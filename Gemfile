@@ -66,6 +66,9 @@ group :development, :test do
   gem 'factory_bot_rails'
   gem 'brakeman', require: false
 
+  # Checks gems for known security problems (config/bundler-audit.yml lists any to ignore)
+  gem 'bundler-audit', require: false
+
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 end

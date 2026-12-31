@@ -1,0 +1,23 @@
+# Settings for the gem-upgrade harness (darrenboyd/harness-rb), read from main before every run.
+# Format: https://github.com/darrenboyd/harness-rb/blob/main/guides/project-settings.md
+
+setup: bundle install && bin/rails db:prepare && bin/rails tailwindcss:build
+
+# The same checks as .github/workflows/ci.yml and config/ci.rb, without what needs a network:
+# the worker only reaches rubygems.org, so there's no importmap audit, and not bin/brakeman,
+# which adds --ensure-latest.
+checks:
+  rspec: bundle exec rspec
+  rubocop: bin/rubocop
+  brakeman: bundle exec brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+  audit: bin/bundler-audit check
+
+# Gems the harness only reports, never attempts. None beyond Rails and its parts, which always are.
+sensitive: []
+
+not_verified:
+  - JavaScript behaviour (system specs use rack_test only)
+  - Phlex views (brakeman doesn't scan them)
+  - Discord sign-in, R2 storage and Honeybadger (stubbed or unused in the specs)
+  - Image processing against production's libvips
+  - The Heroku release step and its migrations

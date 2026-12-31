@@ -1,0 +1,78 @@
+name: CI
+
+# config/ci.rb runs the same checks locally (bin/ci), and .harness.yml lists them for the
+# gem-upgrade harness. Change all three together.
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  specs:
+    runs-on: ubuntu-24.04
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    env:
+      RAILS_ENV: test
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    steps:
+      - name: Install libvips
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips42t64
+
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare the database
+        run: bin/rails db:prepare
+
+      - name: Build the stylesheet
+        run: bin/rails tailwindcss:build
+
+      - name: RSpec
+        run: bundle exec rspec
+
+  # Each check runs even when an earlier one fails, so one run shows every problem.
+  style_and_security:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        id: ruby
+        with:
+          bundler-cache: true
+
+      - name: RuboCop
+        run: bin/rubocop
+
+      - name: Brakeman
+        if: ${{ !cancelled() && steps.ruby.outcome == 'success' }}
+        run: bundle exec brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+
+      - name: Gem audit
+        if: ${{ !cancelled() && steps.ruby.outcome == 'success' }}
+        run: bin/bundler-audit check --update
+
+      - name: Importmap audit
+        if: ${{ !cancelled() && steps.ruby.outcome == 'success' }}
+        run: bin/importmap audit
