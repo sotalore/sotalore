@@ -55,6 +55,10 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      # bin/importmap loads the app, and with it ruby-vips.
+      - name: Install libvips
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips42t64
+
       - uses: actions/checkout@v7
 
       - uses: ruby/setup-ruby@v1
