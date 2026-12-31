@@ -20,6 +20,22 @@ RSpec.describe Recipe do
     end
   end
 
+  describe 'the order of ingredients and results' do
+    let(:recipe) do
+      create :recipe, with_ingredients: { fuel1 => 1, tool1 => 1, fuel2 => 1 },
+                      with_results: { tool2 => 1, fuel2 => 1, tool1 => 1 }
+    end
+
+    # Postgres tends to return an updated row after the others.
+    before { [ recipe.ingredients.first, recipe.results.first ].each { _1.update!(count: 5) } }
+
+    it 'is the order they were added, loaded or preloaded' do
+      [ Recipe.find(recipe.id), Recipe.preload(:ingredients, :results).find(recipe.id) ].each do |found|
+        expect(found.ingredients.map(&:item)).to eq [ fuel1, tool1, fuel2 ]
+        expect(found.results.map(&:item)).to eq [ tool2, fuel2, tool1 ]
+      end
+    end
+  end
 
   describe 'random' do
     context 'With no recipes' do

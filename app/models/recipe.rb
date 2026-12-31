@@ -15,9 +15,10 @@ class Recipe < ApplicationRecord
                   }
 
   has_many :comments, as: :subject, dependent: :delete_all
-  has_many :ingredients, -> { eager_load(:item) },
+  # In the order they were added.
+  has_many :ingredients, -> { eager_load(:item).order(:id) },
            autosave: true, inverse_of: :recipe, dependent: :destroy
-  has_many :results, -> { eager_load(:item) },
+  has_many :results, -> { eager_load(:item).order(:id) },
            autosave: true, inverse_of: :recipe, dependent: :destroy
 
   has_many :user_recipes, dependent: :delete_all, inverse_of: :recipe
