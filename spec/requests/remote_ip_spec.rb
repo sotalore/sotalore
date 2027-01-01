@@ -2,10 +2,11 @@
 
 require 'rails_helper'
 
-# In production, Cloudflare appends the visitor to X-Forwarded-For and the
-# cloudflare-rails gem trusts Cloudflare's ranges. That gem only loads in
-# production, so these headers leave out Cloudflare's hop; the rest is copied
-# from real scanner requests, fake headers included.
+# In production, the cloudflare-rails gem takes the visitor's address from
+# CF-Connecting-IP when a request comes through Cloudflare. That gem only loads
+# in production, so these specs cover Rails' own handling of X-Forwarded-For,
+# and their headers leave out Cloudflare's hop. The rest is copied from real
+# scanner requests, fake headers included.
 RSpec.describe "Remote IP with faked headers", type: :request do
   let!(:user) { create(:user, email: 'alice@example.com', password: 'password') }
 
