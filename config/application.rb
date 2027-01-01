@@ -31,9 +31,10 @@ module SotaLore
     config.action_view.field_error_proc = Proc.new { |html_tag, instance| html_tag }
 
     # Requests reach the app through Cloudflare, then Heroku's router. In
-    # production the cloudflare-rails gem trusts Cloudflare's ranges, so
-    # request.remote_ip is the last X-Forwarded-For entry before Cloudflare's:
-    # the visitor's address, which a client can't fake.
+    # production the cloudflare-rails gem checks that the nearest hop before
+    # Heroku is Cloudflare's, then takes request.remote_ip from the
+    # CF-Connecting-IP header Cloudflare sets. A request that skips Cloudflare
+    # gets Rails' usual answer, the last X-Forwarded-For entry, which Heroku adds.
     #
     # Neither Cloudflare nor Heroku sets the Forwarded header, they pass along
     # whatever the client sent. Rack reads it ahead of X-Forwarded-For by
