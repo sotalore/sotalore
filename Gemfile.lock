@@ -136,7 +136,7 @@ GEM
     crass (1.0.10)
     date (3.6.0)
     diff-lcs (1.6.2)
-    drb (2.2.3)
+    drb (2.3.2)
     erb (6.0.7)
     erubi (1.13.1)
     factory_bot (6.7.0)
