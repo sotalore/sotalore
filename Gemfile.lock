@@ -137,7 +137,7 @@ GEM
     date (3.7.1)
     diff-lcs (1.6.2)
     drb (2.2.3)
-    erb (6.0.7)
+    erb (6.1.0)
     erubi (1.13.1)
     factory_bot (6.7.0)
       activesupport (>= 7.0.0)
